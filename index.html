@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atividade Interativa de Dart - Coleções</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;700&family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --chalkboard-bg: #1c2b21;
+            --chalkboard-border: #8b5a2b;
+            --chalk-white: #f8fafc;
+            --chalk-yellow: #fef08a;
+            --chalk-cyan: #7dd3fc;
+            --chalk-green: #86efac;
+            --chalk-orange: #fed7aa;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 2.3rem;
+            color: #edf2f7;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+
+        /* Moldura do Quadro Escolar */
+        .chalkboard-container {
+            width: 100%;
+            max-width: 900px;
+            background-color: var(--chalkboard-border);
+            padding: 18px;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        .chalkboard {
+            background-color: var(--chalkboard-bg);
+            background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+            background-size: 24px 24px;
+            border: 3px solid #141e17;
+            border-radius: 10px;
+            padding: 35px;
+            min-height: 440px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.8);
+        }
+
+        .chalk-title {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 2.2rem;
+            color: var(--chalk-yellow);
+            margin-bottom: 18px;
+            letter-spacing: 0.5px;
+        }
+
+        .chalk-text {
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.45rem;
+            color: var(--chalk-white);
+            line-height: 1.6;
+            font-weight: 600;
+        }
+
+        .chalk-box {
+            border: 2px dashed rgba(240, 244, 241, 0.4);
+            padding: 18px;
+            margin-top: 18px;
+            border-radius: 10px;
+            background: rgba(0,0,0,0.2);
+        }
+
+        /* Estrutura de Código */
+        .code-container {
+            font-family: 'Fira Code', monospace;
+            background: rgba(10, 15, 12, 0.9);
+            padding: 22px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.15);
+            font-size: 1.15rem;
+            line-height: 1.7;
+            color: #e2e8f0;
+            overflow-x: auto;
+            font-weight: 500;
+        }
+
+        .code-line {
+            display: block;
+            min-height: 1.6em;
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        .code-line.active {
+            background-color: rgba(246, 224, 94, 0.25);
+            border-left: 5px solid var(--chalk-yellow);
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .kw { color: #60a5fa; font-weight: bold; }
+        .dt { color: #2dd4bf; font-weight: bold; }
+        .str { color: #f87171; }
+        .num { color: #facc15; }
+        .fn { color: #f472b6; }
+        .cm { color: #94a3b8; font-style: italic; }
+
+        /* Desenho do Monitor */
+        .monitor-sketch-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+
+        .pencil-monitor {
+            width: 100%;
+            max-width: 550px;
+            background: #e2e8f0;
+            border: 4px solid #2d3748;
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: 6px 6px 0px #1a202c;
+        }
+
+        .screen-bezel {
+            background: #0f172a;
+            border: 3px solid #2d3748;
+            border-radius: 8px;
+            padding: 22px;
+            min-height: 200px;
+            color: var(--chalk-green);
+            font-family: 'Fira Code', monospace;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.9);
+        }
+
+        .screen-header {
+            color: #94a3b8;
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 6px;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .screen-output {
+            font-size: 1.2rem;
+            color: #4ade80;
+            white-space: pre-wrap;
+            line-height: 1.6;
+            font-weight: 600;
+        }
+
+        .monitor-stand {
+            width: 90px;
+            height: 28px;
+            background: #cbd5e0;
+            border: 3px solid #2d3748;
+            border-top: none;
+            margin: 0 auto;
+        }
+
+        .monitor-base {
+            width: 200px;
+            height: 14px;
+            background: #e2e8f0;
+            border: 3px solid #2d3748;
+            border-radius: 8px;
+            margin: 0 auto;
+            box-shadow: 4px 4px 0px #1a202c;
+        }
+
+        /* Controlo de Botões */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+            gap: 15px;
+        }
+
+        .btn {
+            background: #edf2f7;
+            color: #2d3748;
+            border: 3px solid #2d3748;
+            padding: 12px 26px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            font-family: 'Nunito', sans-serif;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 4px 4px 0px #1a202c;
+            transition: all 0.1s ease;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px #1a202c;
+            background: #ffffff;
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-primary {
+            background: var(--chalk-yellow);
+            color: #1a202c;
+        }
+
+        .step-indicator {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.3rem;
+            color: var(--chalk-white);
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Lógica de Programação em Dart</h1>
+        <p>Aprenda a manipular listas e coleções no quadro interativo</p>
+    </div>
+
+    <div class="chalkboard-container">
+        <div class="chalkboard" id="boardContent"></div>
+    </div>
+
+    <div style="width: 100%; max-width: 900px;">
+        <div class="controls">
+            <button class="btn" id="btnPrev" onclick="navigate(-1)">&#8592; Voltar</button>
+            <div class="step-indicator" id="stepInfo">Questão 1 de 4</div>
+            <button class="btn btn-primary" id="btnNext" onclick="navigate(1)">Avançar &#8594;</button>
+        </div>
+    </div>
+
+    <script>
+        const questionsData = [
+            {
+                id: 1,
+                title: "Questão 1: Registro de Vendas (forEach)",
+                type: "forEach",
+                problem: "Um mercado registrou as vendas do dia: R$ 12.00, R$ 5.50 e R$ 20.00. O gerente precisa exibir cada valor individualmente no terminal.",
+                codeLines: [
+                    { text: '<span class="kw">void</span> <span class="fn">main</span>() {', desc: "Início da função principal." },
+                    { text: '  <span class="dt">List</span>&lt;<span class="dt">double</span>&gt; vendas = [<span class="num">12.0</span>, <span class="num">5.50</span>, <span class="num">20.0</span>];', desc: "Declaração da lista de vendas." },
+                    { text: '  <span class="cm">// Percorrendo com forEach</span>', desc: "Início da iteração." },
+                    { text: '  vendas.<span class="fn">forEach</span>((venda) {', desc: "Método forEach acionado." },
+                    { text: '    <span class="fn">print</span>(<span class="str">"Venda registrada: R\\$ <span class="dt">${venda}</span>"</span>);', desc: "Imprime cada venda na tela." },
+                    { text: '  });', desc: "Fim do forEach." },
+                    { text: '}', desc: "Fim do programa." }
+                ],
+                output: "Venda registrada: R$ 12.0\nVenda registrada: R$ 5.5\nVenda registrada: R$ 20.0"
+            },
+            {
+                id: 2,
+                title: "Questão 2: Chamada de Pacientes (forEach)",
+                type: "forEach",
+                problem: "Em um posto de saúde, os pacientes 'Ana', 'Carlos' e 'Marina' aguardam consulta. O sistema deve emitir um aviso para cada nome da lista.",
+                codeLines: [
+                    { text: '<span class="kw">void</span> <span class="fn">main</span>() {', desc: "Declaração da função main." },
+                    { text: '  <span class="dt">List</span>&lt;<span class="dt">String</span>&gt; pacientes = [<span class="str">"Ana"</span>, <span class="str">"Carlos"</span>, <span class="str">"Marina"</span>];', desc: "Lista de pacientes guardada." },
+                    { text: '  pacientes.<span class="fn">forEach</span>((nome) =&gt; <span class="fn">print</span>(<span class="str">"Atendimento: Paciente <span class="dt">${nome}</span>"</span>));', desc: "Arrow function para imprimir avisos rapidamente." },
+                    { text: '}', desc: "Encerramento da função." }
+                ],
+                output: "Atendimento: Paciente Ana\nAtendimento: Paciente Carlos\nAtendimento: Paciente Marina"
+            },
+            {
+                id: 3,
+                title: "Questão 3: Nomes em Maiúsculas (map)",
+                type: "map",
+                problem: "Os nomes dos funcionários chegaram em minúsculas: 'roberto', 'fernanda', 'lucas'. É necessário converter todos para MAIÚSCULAS usando o .map() para criar crachás.",
+                codeLines: [
+                    { text: '<span class="kw">void</span> <span class="fn">main</span>() {', desc: "Ponto de entrada." },
+                    { text: '  <span class="dt">List</span>&lt;<span class="dt">String</span>&gt; nomes = [<span class="str">"roberto"</span>, <span class="str">"fernanda"</span>, <span class="str">"lucas"</span>];', desc: "Lista original em caixa baixa." },
+                    { text: '  <span class="dt">List</span>&lt;<span class="dt">String</span>&gt; crachas = nomes.<span class="fn">map</span>((n) =&gt; n.<span class="fn">toUpperCase</span>()).<span class="fn">toList</span>();', desc: "Aplica toUpperCase a cada item e gera uma nova lista." },
+                    { text: '  <span class="fn">print</span>(<span class="str">"Crachás: <span class="dt">${crachas}</span>"</span>);', desc: "Imprime a nova lista convertida." },
+                    { text: '}', desc: "Fim do programa." }
+                ],
+                output: "Crachás: [ROBERTO, FERNANDA, LUCAS]"
+            },
+            {
+                id: 4,
+                title: "Questão 4: Soma do Carrinho (reduce)",
+                type: "reduce",
+                problem: "Um carrinho de compras contém os valores [15, 30, 45]. Deve utilizar o método .reduce() para somar todos os valores e exibir o total.",
+                codeLines: [
+                    { text: '<span class="kw">void</span> <span class="fn">main</span>() {', desc: "Início do programa." },
+                    { text: '  <span class="dt">List</span>&lt;<span class="dt">int</span>&gt; carrinho = [<span class="num">15</span>, <span class="num">30</span>, <span class="num">45</span>];', desc: "Lista de inteiros representando preços." },
+                    { text: '  <span class="dt">int</span> total = carrinho.<span class="fn">reduce</span>((acc, val) =&gt; acc + val);', desc: "Soma todos os elementos acumulativamente." },
+                    { text: '  <span class="fn">print</span>(<span class="str">"Total a pagar: R\\$ <span class="dt">${total}</span>"</span>);', desc: "Exibe o resultado final acumulado." },
+                    { text: '}', desc: "Fim da execução." }
+                ],
+                output: "Total a pagar: R$ 90"
+            }
+        ];
+
+        let currentQuestionIdx = 0;
+        let currentSubStep = 0;
+
+        function render() {
+            const q = questionsData[currentQuestionIdx];
+            const board = document.getElementById('boardContent');
+            const btnPrev = document.getElementById('btnPrev');
+            const btnNext = document.getElementById('btnNext');
+            const stepInfo = document.getElementById('stepInfo');
+
+            const totalLines = q.codeLines.length;
+            const maxSubStep = totalLines + 2;
+
+            btnPrev.disabled = (currentQuestionIdx === 0 && currentSubStep === 0);
+            
+            if (currentQuestionIdx === questionsData.length - 1 && currentSubStep === maxSubStep) {
+                btnNext.innerText = "Concluir";
+            } else {
+                btnNext.innerText = "Avançar \u2192";
+            }
+
+            stepInfo.innerHTML = `Questão ${q.id} de ${questionsData.length} &bull; Passo ${currentSubStep + 1}/${maxSubStep + 1}`;
+
+            if (currentSubStep === 0) {
+                board.innerHTML = `
+                    <div>
+                        <div class="chalk-title">${q.title}</div>
+                        <div class="chalk-text" style="margin-top: 15px;">
+                            <strong>Situação Real:</strong><br>${q.problem}
+                        </div>
+                        <div class="chalk-box">
+                            <div class="chalk-text" style="font-size: 1.35rem; color: var(--chalk-orange);">
+                                &#128161; <strong>Método focado:</strong> <code>${q.type}</code>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chalk-text" style="text-align: right; font-size: 1.25rem; color: var(--chalk-cyan);">
+                        Clique em "Avançar" para abrir o código...
+                    </div>
+                `;
+            } else if (currentSubStep === 1) {
+                board.innerHTML = `
+                    <div>
+                        <div class="chalk-title">${q.title} &mdash; Estrutura Base</div>
+                        <div class="code-container">
+                            <span class="code-line"><span class="kw">void</span> <span class="fn">main</span>() {</span>
+                            <span class="code-line">&nbsp;</span>
+                            <span class="code-line">&nbsp;</span>
+                            <span class="code-line">}</span>
+                        </div>
+                    </div>
+                    <div class="chalk-text" style="text-align: right; font-size: 1.25rem; color: var(--chalk-yellow);">
+                        Pressione "Avançar" para ver a execução linha por linha.
+                    </div>
+                `;
+            } else if (currentSubStep >= 2 && currentSubStep <= totalLines + 1) {
+                const lineIndexShowing = currentSubStep - 2;
+                let codeHTML = "";
+                for (let i = 0; i < totalLines; i++) {
+                    if (i <= lineIndexShowing) {
+                        const isActive = (i === lineIndexShowing) ? "active" : "";
+                        codeHTML += `<span class="code-line ${isActive}">${q.codeLines[i].text}</span>`;
+                    } else {
+                        codeHTML += `<span class="code-line" style="opacity: 0.2;">// ...</span>`;
+                    }
+                }
+
+                board.innerHTML = `
+                    <div>
+                        <div class="chalk-title">${q.title} &mdash; Execução</div>
+                        <div class="code-container">${codeHTML}</div>
+                        <div class="chalk-box" style="margin-top: 18px;">
+                            <div class="chalk-text" style="font-size: 1.35rem; color: var(--chalk-cyan);">
+                                &#128065; <strong>Linha ${lineIndexShowing + 1}:</strong> ${q.codeLines[lineIndexShowing].desc}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (currentSubStep === maxSubStep) {
+                board.innerHTML = `
+                    <div>
+                        <div class="chalk-title">${q.title} &mdash; Resultado</div>
+                        <div class="monitor-sketch-container">
+                            <div class="pencil-monitor">
+                                <div class="screen-bezel">
+                                    <div class="screen-header">&#128187; Terminal Output</div>
+                                    <div class="screen-output">$ dart run main.dart\n${q.output}</div>
+                                </div>
+                            </div>
+                            <div class="monitor-stand"></div>
+                            <div class="monitor-base"></div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function navigate(direction) {
+            const q = questionsData[currentQuestionIdx];
+            const maxSubStep = q.codeLines.length + 2;
+
+            if (direction === 1) {
+                if (currentSubStep < maxSubStep) {
+                    currentSubStep++;
+                } else if (currentQuestionIdx < questionsData.length - 1) {
+                    currentQuestionIdx++;
+                    currentSubStep = 0;
+                } else {
+                    alert("Atividade concluída com sucesso!");
+                    return;
+                }
+            } else if (direction === -1) {
+                if (currentSubStep > 0) {
+                    currentSubStep--;
+                } else if (currentQuestionIdx > 0) {
+                    currentQuestionIdx--;
+                    currentSubStep = questionsData[currentQuestionIdx].codeLines.length + 2;
+                }
+            }
+            render();
+        }
+
+        render();
+    </script>
+</body>
+</html>
